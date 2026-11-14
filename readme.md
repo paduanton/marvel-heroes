@@ -14,6 +14,9 @@ O contrato HTTP está em [docs/openapi.yaml](docs/openapi.yaml). As decisões de
 
 A [collection do Postman](docs/postman/README.md) documenta os endpoints e
 executa exemplos de catálogo e sessão em ambiente local descartável.
+A [documentação pública no Postman](https://documenter.getpostman.com/view/5889563/2sBYHaPx1z)
+e o [download da collection](https://www.postman.com/collections/5889563-1141f13a-a559-4c93-b372-8317c6dce933)
+usam exemplos sintéticos e não hospedam a API.
 
 ## Execução local
 
