@@ -25,12 +25,19 @@ test('searches, pins the local source, and opens an edition', async ({ page }) =
   await page.getByRole('searchbox', { name: 'Search comics' }).fill('Spider-Man');
   await expect(page).toHaveURL(/query=Spider-Man/);
   await expect(page.getByText('Illustrative cover').first()).toBeVisible();
+  const results = page.getByRole('region', { name: 'Comic results', exact: true });
+  const announcement = page.getByRole('status').filter({ hasText: '21 editions' });
+  await expect(announcement).toHaveText('21 editions · Local catalog · Page 1');
+  const liveRegion = await announcement.elementHandle();
   const pinned = page.waitForRequest(request => {
     const url = new URL(request.url());
     return url.pathname === '/api/v1/comics' && url.searchParams.get('source') === 'local' && url.searchParams.get('page') === '2';
   });
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).press('Enter');
   await pinned;
+  await expect(announcement).toHaveText('21 editions · Local catalog · Page 2');
+  expect(await liveRegion.evaluate(node => node.isConnected)).toBe(true);
+  await expect(results).toBeFocused();
   await page.getByRole('link', { name: edition.title }).click();
   await expect(page.getByRole('heading', { name: edition.title })).toBeVisible();
   await expect(page.getByText('Local catalog', { exact: true })).toBeVisible();
@@ -50,13 +57,19 @@ test('restarts at page one of the local catalog when the pinned live source fail
     }
   });
   await page.goto('/comics?query=Spider-Man&page=2&source=live');
-  await expect(page.getByText('The live catalog is unavailable. You can browse the local catalog.')).toBeVisible();
-  await page.getByRole('button', { name: 'Browse local catalog' }).click();
+  await expect(page.getByRole('alert')).toHaveText('The live catalog is unavailable. You can browse the local catalog.');
+  const announcement = page.getByRole('status');
+  await expect(announcement).toBeEmpty();
+  const liveRegion = await announcement.elementHandle();
+  await page.getByRole('button', { name: 'Browse local catalog' }).press('Enter');
   const current = new URL(page.url());
   expect(current.searchParams.get('page')).toBeNull();
   expect(current.searchParams.get('query')).toBe('Spider-Man');
   expect(current.searchParams.get('source')).toBe('local');
   await expect(page.getByRole('link', { name: edition.title })).toBeVisible();
+  await expect(announcement).toHaveText('1 edition · Local catalog');
+  expect(await liveRegion.evaluate(node => node.isConnected)).toBe(true);
+  await expect(page.getByRole('region', { name: 'Comic results', exact: true })).toBeFocused();
 });
 
 test('credits live comic metadata on the list and detail without showing upstream covers', async ({ page }) => {
