@@ -8,6 +8,8 @@ Marvel Heroes is a public catalog for discovering Marvel characters and explorin
 
 The user requested continuous progress on the development plan after each interaction, including after approved Git actions. Read the authoritative continuation and approval rules in `AGENTS.md`, under Increment Protocol, when resuming work or deciding whether approval is required.
 
+For documentation changes, follow the user's exceptional-update policy in `AGENTS.md`, under Documentation.
+
 ## Glossary
 
 | Term | Meaning |
