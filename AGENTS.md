@@ -8,6 +8,8 @@ Work only within the user's explicit request. Ask for explicit approval before a
 
 Do not commit, stage, push, rewrite history, or create pull requests without explicit user approval. A request to implement does not authorize a Git commit.
 
+Push only the change branch, never `main`. Opening or merging a PR and publishing a release require separate explicit approval. Follow the branch, PR and release conventions in `CONTRIBUTING.md`.
+
 ## Increment Protocol
 
 ### Continuous progress
@@ -40,7 +42,7 @@ Format: `type(scope): concise imperative summary`
 
 Types: `feat`, `fix`, `refactor`, `test`, `docs`, `build`, `chore`, `perf`, `ci`, `revert`.
 
-Scopes: `characters`, `stories`, `comics`, `marvel-client`, `cache`, `api`, `frontend`, `docker`, `docs`, `agents`, `dependencies`.
+Scopes: `characters`, `stories`, `comics`, `marvel-client`, `cache`, `api`, `frontend`, `docker`, `docs`, `agents`, `dependencies`, `release`.
 
 One commit represents one verified intention. Separate behavior, refactoring, tooling, and documentation when they can be independently reviewed. Use `!` and a `BREAKING CHANGE:` footer only for intentional public breaks.
 

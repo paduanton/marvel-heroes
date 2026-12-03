@@ -4,6 +4,17 @@
 
 Read `AGENTS.md`, `CONTEXT.md`, the relevant ADR, and `docs/openapi.yaml` before a change. Implement one testable slice, run its checks, and present the commit suggestion required by `AGENTS.md`. Never stage or commit without explicit user approval.
 
+## Branches And Pull Requests
+
+- Start a short-lived branch from current `main`: `feature/<topic>`, `fix/<topic>`, `docs/<topic>`, or `chore/<topic>`. Use lowercase kebab-case topics. Release preparation uses `release/vX.Y.Z`; no permanent `develop` branch is needed.
+- Push the change branch and open a PR to `main` after approval. Use a Draft PR when the diff is ready for early feedback but is not ready to merge. Keep incremental commits in the branch; `main` accepts only PRs and receives one squash commit per PR.
+- Write the PR title as a Conventional Commit (up to 72 characters) because it becomes the squash subject. Use the PR template to explain what changed, why, validation, and any compatibility impact. Put a `BREAKING CHANGE:` footer at the end when required.
+- Use squash merge only. GitHub is configured to delete the source branch after merging. Sync local `main`, then delete the local change branch after confirming its PR was merged; do not force-delete a branch with unrelated work.
+
+## Releases
+
+Use [Semantic Versioning](https://semver.org/spec/v2.0.0.html): patch for compatible fixes, minor for compatible features, major for intentional incompatible changes. Prepare an approved release on `release/vX.Y.Z` with `chore(release): prepare vX.Y.Z`. The release PR summarizes the changes since the preceding tag and calls out compatibility or migration steps when applicable. With explicit approval, tag the merged commit on `main` as `vX.Y.Z` and publish the matching GitHub Release. A routine PR does not need a version commit or a tag.
+
 ## Commit Messages
 
 Use Conventional Commits:
