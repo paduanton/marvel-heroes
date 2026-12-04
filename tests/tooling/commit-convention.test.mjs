@@ -14,6 +14,7 @@ test('accepts scoped, concise conventional commits and documented breaking chang
     'feat(characters): add character discovery',
     'test(frontend): verify catalog recovery',
     'build(dependencies): add commit validation',
+    'chore(release): prepare v1.2.0',
     'feat(api)!: replace collection response\n\nBREAKING CHANGE: Consumers must use the new envelope.',
   ]) assert.equal(lint(message).status, 0, message);
 });

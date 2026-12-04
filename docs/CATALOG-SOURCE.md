@@ -6,11 +6,10 @@ The project treats the original Marvel Comics API as retired. An authenticated
 smoke test against that service is no longer an acceptance criterion. This is
 the comics API, not the unrelated Marvel App design platform.
 
-For this portfolio, the goal is to preserve the usable application when a
-provider disappears: keep the Laravel `/api/v1` contract, the Vue client and
-Sanctum identity independent of the provider. Search, detail and verified
-relationships must remain demonstrable without external credentials. Unknown
-legacy IDs must not resolve to unrelated records.
+Marvel Heroes keeps the Laravel `/api/v1` contract, the Vue client and Sanctum
+identity independent of the catalog provider. Search, details and verified
+relationships remain available without external credentials. Unknown legacy
+IDs must not resolve to unrelated records.
 
 ## Optional live metadata
 

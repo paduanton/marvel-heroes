@@ -8,6 +8,10 @@ Work only within the user's explicit request. Ask for explicit approval before a
 
 Do not commit, stage, push, rewrite history, or create pull requests without explicit user approval. A request to implement does not authorize a Git commit.
 
+Push only the change branch, never `main`. Opening or merging a PR and publishing a release require separate explicit approval. Follow the branch, PR and release conventions in `CONTRIBUTING.md`.
+
+The user gives standing authorization to push after every explicitly approved commit, unless they request otherwise for that commit. Verify the target branch and outgoing commits first; stop for unrelated unapproved commits or a required history rewrite. Commit approval remains mandatory.
+
 ## Increment Protocol
 
 ### Continuous progress
@@ -40,9 +44,15 @@ Format: `type(scope): concise imperative summary`
 
 Types: `feat`, `fix`, `refactor`, `test`, `docs`, `build`, `chore`, `perf`, `ci`, `revert`.
 
-Scopes: `characters`, `stories`, `comics`, `marvel-client`, `cache`, `api`, `frontend`, `docker`, `docs`, `agents`, `dependencies`.
+Scopes: `characters`, `stories`, `comics`, `marvel-client`, `cache`, `api`, `frontend`, `docker`, `docs`, `agents`, `dependencies`, `release`.
 
 One commit represents one verified intention. Separate behavior, refactoring, tooling, and documentation when they can be independently reviewed. Use `!` and a `BREAKING CHANGE:` footer only for intentional public breaks.
+
+## Documentation
+
+Documentation changes are exceptional, not a requirement for every increment or commit. Follow the existing documentation. Update it only when the user requests it, or a meaningful change makes a documented contract, product behavior, architectural decision, security rule or operating procedure materially incorrect or incomplete.
+
+Before editing documentation, identify the concrete inconsistency or missing durable guidance and make the smallest necessary correction. Routine implementation, refactoring, test additions and progress reports do not justify documentation updates by themselves. Avoid repeating code details or test inventories in documents. The OpenAPI and ADR requirements below still apply when their conditions are met.
 
 ## Design and Tests
 

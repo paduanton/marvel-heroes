@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { Search, X } from '@lucide/vue';
 import AsyncPanel from '@/components/AsyncPanel.vue';
@@ -17,6 +17,7 @@ const composing = ref(false);
 const { items, total, loading, error, stale, source, requestedSource, search, page, perPage,
   first, previous, next, retry, canRetry, startLocal, submitSearch, clearSearch } =
   useCatalogSearch(useRouter(), 'comics', 'Marvel comics', searchComics);
+const resultSummary = computed(() => `${total.value} ${total.value === 1 ? 'edition' : 'editions'}${source.value === 'local' ? ' · Local catalog' : ''}`);
 
 function clear(event?: KeyboardEvent) {
   if (composing.value || event?.isComposing) return;
@@ -37,8 +38,12 @@ function clear(event?: KeyboardEvent) {
     </form>
   </section>
 
+  <p class="sr-only" role="status" aria-atomic="true">
+    <template v-if="!loading && !error">{{ resultSummary }}<template v-if="page > 1 || total > perPage"> · Page {{ page }}</template></template>
+  </p>
+
   <section ref="results" class="retry-region" tabindex="-1" aria-label="Comic results" :aria-busy="loading">
-    <p v-if="!loading && !error" class="edition-count" role="status">{{ total }} {{ total === 1 ? 'edition' : 'editions' }}<template v-if="source === 'local'"> · Local catalog</template></p>
+    <p v-if="!loading && !error" class="edition-count" aria-hidden="true">{{ resultSummary }}</p>
     <AsyncPanel :loading="loading" :error="error" :stale="stale" :empty="items.length === 0" empty-message="No comics match this search.">
       <div class="edition-grid">
         <ComicEditionCard v-for="comic in items" :key="comic.id" :comic="comic" :to="{ name: 'comic-detail', params: { id: comic.id }, query: route.query }" />
