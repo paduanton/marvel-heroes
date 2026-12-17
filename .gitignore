@@ -9,6 +9,7 @@
 /vendor
 .agents/runtime/
 .env
+.env.production
 .env.backup
 .phpunit.result.cache
 Homestead.json

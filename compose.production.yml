@@ -1,0 +1,91 @@
+name: marvel-heroes-production
+
+services:
+  app:
+    image: ${MARVEL_APP_IMAGE:?Set the built application image}
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_URL: ${APP_URL:?Set the public HTTPS URL}
+      APP_KEY: ${APP_KEY:?Set the persistent application key}
+      SANCTUM_STATEFUL_DOMAINS: ${SANCTUM_STATEFUL_DOMAINS:?Set the public hostname}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_DATABASE: marvel_identity
+      DB_USERNAME: marvel
+      DB_PASSWORD: ${DB_PASSWORD:?Set the application database password}
+      CACHE_STORE: redis
+      REDIS_HOST: redis
+      SESSION_DRIVER: redis
+      SESSION_SECURE_COOKIE: 'true'
+      CATALOG_PROVIDER: ${CATALOG_PROVIDER:-local}
+      METRON_API_TOKEN: ${METRON_API_TOKEN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [web, data]
+
+  nginx:
+    image: ${MARVEL_WEB_IMAGE:?Set the matching web image}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MARVEL_HTTP_PORT:-8080}:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [web]
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: marvel_identity
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set a separate database administrator password}
+      DB_PASSWORD: ${DB_PASSWORD:?Set the application database password}
+    volumes:
+      - identity-data:/var/lib/postgresql/data
+      - ./docker/postgres/init-app-role.sql:/docker-entrypoint-initdb.d/init-app-role.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "marvel_identity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [data]
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [data]
+
+networks:
+  web:
+  data:
+    internal: true
+
+volumes:
+  identity-data:
+  redis-data:
