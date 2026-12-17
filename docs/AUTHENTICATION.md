@@ -21,7 +21,7 @@ Protected endpoints return `401` for an unauthenticated request and `403` for an
 
 ## Implemented boundary
 
-PostgreSQL stores identities; catalog content and request budgets remain in Redis. The `Identity` module provides registration and credential-checking actions, request validation, safe resources and a current-identity policy. Session operations remain at the HTTP boundary. Login and registration regenerate the session; logout invalidates it and regenerates CSRF. Identity and CSRF responses use `private, no-store`, without ETags; only catalog routes receive public HTTP caching.
+PostgreSQL stores identities. The default catalog reads the bundled snapshot; Redis handles rate limits and, in Metron mode, cached metadata and request budgets. The `Identity` module provides registration and credential-checking actions, request validation, safe resources and a current-identity policy. Session operations remain at the HTTP boundary. Login and registration regenerate the session; logout invalidates it and regenerates CSRF. Identity and CSRF responses use `private, no-store`, without ETags; only catalog routes receive public HTTP caching.
 
 Public catalog GETs, including legacy reads, exclude the SPA's stateful middleware: they neither initialize nor inspect sessions or issue session cookies. Their non-personalized responses are identical regardless of the caller's identity, so a PostgreSQL outage cannot block cached discovery for an authenticated visitor. Redis, budget and rate limits still apply. Never add private or user-specific fields to these publicly cached resources; use a separate protected endpoint. Identity routes retain their web session/CSRF middleware; private routes keep `auth:sanctum` and policies.
 
@@ -39,7 +39,7 @@ The default local catalog requires no provider credentials. The original
 Marvel variables below are retained for synthetic regression only; do not
 configure real Marvel keys for the application. See [CATALOG-SOURCE.md](CATALOG-SOURCE.md).
 
-`MARVEL_PRIVATE_KEY`, `APP_KEY`, database passwords, Redis passwords, mail credentials, and any environment-encryption key are secrets. `MARVEL_PUBLIC_KEY`, base URL, timeout, TTL, and request budget are server configuration; they still stay out of browser bundles.
+`METRON_API_TOKEN`, `APP_KEY`, database passwords, Redis passwords, mail credentials, and any environment-encryption key are secrets. The legacy `MARVEL_PRIVATE_KEY` is also secret; legacy provider settings stay out of browser bundles.
 
 - Local development uses an ignored `.env` created from `.env.example`. The example contains names and safe defaults only.
 - Docker receives local values through the ignored `.env`; secrets are neither copied into the image nor supplied through Docker build arguments.

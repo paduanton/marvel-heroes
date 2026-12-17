@@ -14,12 +14,12 @@ For documentation changes, follow the user's exceptional-update policy in `AGENT
 
 | Term | Meaning |
 | --- | --- |
-| Catalog | The paginated collection of discoverable characters. |
+| Catalog | The paginated collections of discoverable characters and comic editions. |
 | Character | A Marvel character represented by an id, name, description, image, and modification date. |
 | Story | A narrative record related to a character; it may expose related comics. |
-| Comic | A comic record related to a story. |
-| Upstream | The external Marvel API, the source of catalog data. |
+| Comic | An edition discoverable on its own or through a verified character or story relationship. |
+| Upstream | Metron, the optional external source of comic metadata. The default catalog reads the bundled snapshot instead. |
 | Catalog API | This application's stable `/api/v1` interface; it is not the upstream API. |
 | Fresh entry | Cached catalog data within its freshness window. |
 | Stale entry | Cached catalog data outside freshness but inside its fallback window. |
-| Budget | The configurable daily maximum number of upstream calls this application allows itself. |
+| Budget | The configurable limits the application applies to upstream requests. |

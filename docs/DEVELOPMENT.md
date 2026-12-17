@@ -30,6 +30,29 @@ The one-off key-generation and migration commands above are for a new installati
 
 Open `http://localhost:8080`. `/health` is a stateless application-liveness probe; `/ready` checks cache access and the configured catalog. Neither starts a session. Readiness does not check PostgreSQL or make upstream HTTP requests. The Compose FPM healthcheck verifies a local TCP connection to port 9000.
 
+## Production deployment
+
+`compose.production.yml` is a separate single-host Linux recipe. Do not use the development Compose file for production: it forces debug and a localhost URL. Build the two images from the same checkout on a build machine and make them available to the host, preferably by immutable digest:
+
+```sh
+sha=$(git rev-parse HEAD)
+docker build --target application -t "marvel-heroes-app:$sha" .
+docker build --target web -t "marvel-heroes-web:$sha" .
+```
+
+Use `.env.production.example` as the schema for the ignored `.env.production` file or supply the same values from the deployment platform. Set the real HTTPS `APP_URL`, the exact host (including any nonstandard port) in `SANCTUM_STATEFUL_DOMAINS`, and the stable `APP_KEY`. Use distinct application and PostgreSQL administrator passwords. The default local catalog needs no external token. Production disables debug, uses Redis sessions with secure cookies, and emits application logs to stderr.
+
+Terminate TLS at the host ingress and route the public hostname to the Nginx loopback port (`MARVEL_HTTP_PORT`, default `8080`). Do not publish that port directly. Forward the original `Host` and replace client-supplied forwarding headers with the actual scheme, host and visitor IP. Set `TRUSTED_PROXIES` to the ingress address(es) or narrowly scoped CIDRs **as seen by PHP**. Wildcards and `/0` do not grant trust. Validate the HTTPS asset URLs and IP-based rate limits against the selected ingress.
+
+```sh
+docker compose --env-file .env.production -f compose.production.yml config --quiet
+docker compose --env-file .env.production -f compose.production.yml up -d --wait
+# For a new database only, or after approving a migration plan for existing data:
+docker compose --env-file .env.production -f compose.production.yml exec -T app php artisan migrate --force
+```
+
+PostgreSQL and Redis use private networking and named volumes. PostgreSQL provisions the non-superuser application role when it initializes an empty volume; changing the env file does not rotate an existing role's password. Startup never runs application migrations. Keep database backups off the host and verify restoration. Deploy matching image pairs, retain the last known-good pair for rollback, and assess migration compatibility before reverting code. Route public traffic only after the health/readiness, catalog and HTTPS session checks pass. For managed hosting, run the same application and web images with that platform's PostgreSQL/Redis connections and ingress instead of the bundled data services.
+
 ## Backend validation
 
 The `app` service uses the `application` target with Composer `--no-dev`. PHPUnit and Pint are available in the separate `testing` target:

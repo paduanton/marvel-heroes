@@ -1,6 +1,6 @@
 # Security
 
-Marvel private credentials are server-only environment secrets. They are excluded from Git, browser bundles, API resources, application logs, Docker build arguments, and screenshots. The full storage, injection, and rotation procedure is in [AUTHENTICATION.md](AUTHENTICATION.md).
+The default catalog needs no provider credentials. The optional Metron token and application secrets stay on the server. Keep them out of Git, browser bundles, API responses, logs and Docker build arguments. See [AUTHENTICATION.md](AUTHENTICATION.md) for storage, injection and rotation.
 
 The catalog API validates query inputs, caps pagination, applies an IP-based rate limit, returns safe problem documents, and uses request identifiers in logs and responses. Browser and API share one origin, so no wildcard CORS policy is required.
 
