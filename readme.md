@@ -6,8 +6,8 @@ Vitrine de personagens e quadrinhos Marvel: catálogo paginado, busca, detalhe e
 
 ```text
 Vue 3 SPA -> Laravel REST (/api/v1) -> acervo local
-                         |
-                         +-> Redis (limites e sessao)
+                         +-> Redis (limites e cache)
+                         +-> PostgreSQL (identidade)
 ```
 
 O contrato HTTP está em [docs/openapi.yaml](docs/openapi.yaml). As decisões de arquitetura e o guia de desenvolvimento estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Integrações antigas estão descritas em [docs/legacy-api.md](docs/legacy-api.md).
@@ -28,6 +28,8 @@ usam exemplos sintéticos e não hospedam a API.
 6. Abra `http://localhost:8080`. O catálogo é público; cadastro e sessão ficam em `/register`, `/login` e `/account`.
 
 Use `http://localhost:8080/health` para verificar a aplicação. `GET /ready` também verifica Redis e o acervo configurado.
+
+Para publicar em um VPS, use o [Compose de produção](docs/DEVELOPMENT.md#production-deployment) separado. O Compose acima simula apenas o ambiente local.
 
 ## Qualidade
 
